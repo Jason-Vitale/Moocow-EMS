@@ -1,7 +1,10 @@
 #pragma once
+
+#include <cstddef>
 #include <atomic>
 #include <bit>
 #include <new>
+#include <type_traits>
 
 namespace Moocow
 {
@@ -66,7 +69,10 @@ class SPSCQueue
 
         std::size_t size() const noexcept
         {
-            return m_tail.load(std::memory_order_acquire) - m_head.load(std::memory_order_acquire);
+            const std::size_t tail = m_tail.load(std::memory_order_acquire);
+            const std::size_t head = m_head.load(std::memory_order_acquire);
+
+            return head - tail;
         }
 
         static constexpr std::size_t capacity() noexcept { return N; }
@@ -75,11 +81,11 @@ class SPSCQueue
 
         // Keep these on their own cache lines
 
-        // Consumers cache line, index it writes + cache of the tail
+        // Producers cache line, index it writes + cache of the tail
         alignas(std::hardware_destructive_interference_size) std::atomic<size_t> m_head{0};
         std::size_t m_tailCache{0};
 
-        // Producers cache line, index it writes + cache of the head
+        // Consumers cache line, index it writes + cache of the head
         alignas(std::hardware_destructive_interference_size) std::atomic<size_t> m_tail{0};
         std::size_t m_headCache{0};
 
