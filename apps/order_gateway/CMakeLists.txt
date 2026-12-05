@@ -1,0 +1,2 @@
+add_executable(order_gateway main.cpp)
+target_link_libraries(order_gateway PRIVATE moocow_core)
