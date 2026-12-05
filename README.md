@@ -3,11 +3,15 @@ Production Grade Prediction Market EMS
 
 # Building the Project
 
-Configure and generate build files in build/
-`cmake -B build`
+Configure and generate build files in `build/`
+```
+cmake -B build
+```
 
 Compile
-`cmake --build build`
+```
+cmake --build build
+```
 
 # High Level Design
 ```mermaid
