@@ -10,4 +10,5 @@ include(CTest)
 
 add_subdirectory(core)
 add_subdirectory(tests)
-add_subdirectory(apps/order_gateway)
+
+add_subdirectory(apps/order_entry)
