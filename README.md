@@ -1,5 +1,5 @@
 # Moocow-EMS
-Production Grade Prediction Market EMS
+Prediction Market EMS
 
 # Building the Project
 
