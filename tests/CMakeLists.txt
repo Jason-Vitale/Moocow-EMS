@@ -4,6 +4,11 @@ FetchContent_Declare(googletest
     GIT_TAG        v1.18.0)
 FetchContent_MakeAvailable(googletest)
 
+target_compile_options(moocow_core PUBLIC
+    -Wall -Wextra -Wpedantic
+    $<$<CXX_COMPILER_ID:GNU>:-Wno-interference-size>
+)
+
 add_executable(core_tests
     core/spsc_queue_test.cpp
     core/shm_manager_test.cpp

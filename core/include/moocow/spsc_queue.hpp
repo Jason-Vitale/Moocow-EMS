@@ -9,6 +9,8 @@
 namespace Moocow
 {
 
+inline constexpr std::size_t kCacheLineSize = 64;
+
 // Enforce N to be a power of 2
 template <typename T, size_t N> 
 class SPSCQueue
