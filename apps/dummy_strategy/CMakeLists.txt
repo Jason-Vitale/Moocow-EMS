@@ -1,0 +1,2 @@
+add_executable(dummy_strategy main.cpp)
+target_link_libraries(dummy_strategy PRIVATE moocow_core)
