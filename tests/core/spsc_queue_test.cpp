@@ -1,5 +1,5 @@
-#include <moocow/spsc_queue.hpp>
 #include <gtest/gtest.h>
+#include <moocow/spsc_queue.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -39,7 +39,8 @@ TEST(SPSCQueue, PushThenPop)
 TEST(SPSCQueue, PopsInFifoOrder)
 {
     SPSCQueue<int, 8> q;
-    for (int i = 0; i < 5; ++i) ASSERT_TRUE(q.try_push(i));
+    for (int i = 0; i < 5; ++i)
+        ASSERT_TRUE(q.try_push(i));
     for (int i = 0; i < 5; ++i)
     {
         int out = -1;
@@ -97,7 +98,8 @@ TEST(SPSCQueue, WrapsAroundManyTimes)
     for (int round = 0; round < 1000; ++round)
     {
         for (int i = 0; i < 3; ++i)
-            if (q.try_push(next_push)) ++next_push;
+            if (q.try_push(next_push))
+                ++next_push;
         for (int i = 0; i < 2; ++i)
         {
             std::uint64_t out = 0;
@@ -109,7 +111,8 @@ TEST(SPSCQueue, WrapsAroundManyTimes)
         }
     }
     std::uint64_t out = 0;
-    while (q.try_pop(out)) ASSERT_EQ(out, next_pop++);
+    while (q.try_pop(out))
+        ASSERT_EQ(out, next_pop++);
 
     EXPECT_EQ(next_pop, next_push);
     EXPECT_GT(next_push, 100 * N);
@@ -130,7 +133,8 @@ TEST(SPSCQueue, SizeTracksPushesAndPops)
     q.try_pop(out);
     q.try_pop(out);
     EXPECT_EQ(q.size(), 0u);
-    for (int i = 0; i < 8; ++i) q.try_push(i);
+    for (int i = 0; i < 8; ++i)
+        q.try_push(i);
     EXPECT_EQ(q.size(), 8u);
 }
 
@@ -139,10 +143,10 @@ TEST(SPSCQueue, CarriesStructsIntact)
     struct Order
     {
         std::uint64_t id;
-        std::int64_t  price_ticks;
+        std::int64_t price_ticks;
         std::uint32_t qty;
-        char          side;
-        char          symbol[16];
+        char side;
+        char symbol[16];
     };
     SPSCQueue<Order, 4> q;
     const Order in{.id = 7, .price_ticks = -55, .qty = 100, .side = 'B', .symbol = "KXFED-26DEC"};
@@ -161,9 +165,9 @@ TEST(SPSCQueue, CarriesStructsIntact)
 
 // TSan is ~10x slower, so send fewer items under it
 #if defined(__has_feature)
-#  if __has_feature(thread_sanitizer)
-#    define MOOCOW_TSAN 1
-#  endif
+#if __has_feature(thread_sanitizer)
+#define MOOCOW_TSAN 1
+#endif
 #endif
 #ifdef MOOCOW_TSAN
 constexpr std::uint64_t kItems = 1'000'000;
@@ -171,22 +175,31 @@ constexpr std::uint64_t kItems = 1'000'000;
 constexpr std::uint64_t kItems = 10'000'000;
 #endif
 
-template <std::size_t N>
-void sequenced_stress(std::uint64_t count)
+template <std::size_t N> void sequenced_stress(std::uint64_t count)
 {
     auto q = std::make_unique<SPSCQueue<std::uint64_t, N>>();
 
-    std::thread producer([&q, count] {
-        for (std::uint64_t i = 0; i < count; ++i)
-            while (!q->try_push(i)) {}
-    });
+    std::thread producer(
+        [&q, count]
+        {
+            for (std::uint64_t i = 0; i < count; ++i)
+                while (!q->try_push(i))
+                {
+                }
+        });
 
     std::uint64_t mismatches = 0, bad_at = 0, bad_val = 0;
     for (std::uint64_t expected = 0; expected < count; ++expected)
     {
         std::uint64_t out = 0;
-        while (!q->try_pop(out)) {}
-        if (out != expected && mismatches++ == 0) { bad_at = expected; bad_val = out; }
+        while (!q->try_pop(out))
+        {
+        }
+        if (out != expected && mismatches++ == 0)
+        {
+            bad_at = expected;
+            bad_val = out;
+        }
     }
     producer.join();
 
@@ -195,7 +208,13 @@ void sequenced_stress(std::uint64_t count)
     EXPECT_FALSE(q->try_pop(extra));
 }
 
-TEST(SPSCQueueStress, TinyQueue)  { sequenced_stress<4>(kItems); }
-TEST(SPSCQueueStress, LargeQueue) { sequenced_stress<65536>(kItems); }
+TEST(SPSCQueueStress, TinyQueue)
+{
+    sequenced_stress<4>(kItems);
+}
+TEST(SPSCQueueStress, LargeQueue)
+{
+    sequenced_stress<65536>(kItems);
+}
 
 } // namespace

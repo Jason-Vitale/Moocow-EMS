@@ -12,16 +12,16 @@
 #include <sys/stat.h>
 
 // For ftruncate, close
-#include <unistd.h>
+#include <cstddef>
 #include <cstring>
 #include <iostream>
-#include <cstddef>
 #include <string_view>
+#include <unistd.h>
 
 namespace Moocow
 {
 
-ShmRegion::ShmRegion(void* addr, std::size_t size, std::string name, bool owner)
+ShmRegion::ShmRegion(void *addr, std::size_t size, std::string name, bool owner)
 {
     m_addr = addr;
     m_size = size;
@@ -36,21 +36,24 @@ ShmRegion ShmRegion::create(std::string_view name, std::size_t bytes)
 
     // 1. Open
     int file_descriptor = shm_open(n.c_str(), O_CREAT | O_RDWR, 0666);
-    if (file_descriptor == -1) {
+    if (file_descriptor == -1)
+    {
         perror("shm_open");
         throw std::runtime_error("shm_open failed");
     }
 
     // 2. Set size
-    if (ftruncate(file_descriptor, bytes) == -1) {
+    if (ftruncate(file_descriptor, bytes) == -1)
+    {
         perror("ftruncate");
         close(file_descriptor);
         throw std::runtime_error("ftruncate failed");
     }
 
     // 3. Map the object into the virtual address space
-    void* ptr = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_SHARED, file_descriptor, 0);
-    if (ptr == MAP_FAILED) {
+    void *ptr = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_SHARED, file_descriptor, 0);
+    if (ptr == MAP_FAILED)
+    {
         perror("mmap");
         close(file_descriptor);
         throw std::runtime_error("mmap failed");
@@ -68,7 +71,8 @@ ShmRegion ShmRegion::attach(std::string_view name)
     std::string n{name};
 
     int file_descriptor = shm_open(n.c_str(), O_RDWR, 0666);
-    if (file_descriptor == -1) {
+    if (file_descriptor == -1)
+    {
         perror("shm_open");
         throw std::runtime_error("shm_open failed");
     }
@@ -78,21 +82,24 @@ ShmRegion ShmRegion::attach(std::string_view name)
     // 2. Query the size of the shared memory region
 
     struct stat shm_stat;
-    if (fstat(file_descriptor, &shm_stat) == -1) {
+    if (fstat(file_descriptor, &shm_stat) == -1)
+    {
         perror("fstat");
         close(file_descriptor);
         throw std::runtime_error("fstat failed to get existing region size");
     }
 
     size_t size = static_cast<size_t>(shm_stat.st_size);
-    if (size == 0) {
+    if (size == 0)
+    {
         close(file_descriptor);
         throw std::runtime_error("existing region not sized yet!");
     }
 
     // map our region to our own virtual memory
-    void* ptr = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, file_descriptor, 0);
-    if (ptr == MAP_FAILED) {
+    void *ptr = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, file_descriptor, 0);
+    if (ptr == MAP_FAILED)
+    {
         perror("mmap");
         close(file_descriptor);
         throw std::runtime_error("mmap failed");
@@ -103,7 +110,7 @@ ShmRegion ShmRegion::attach(std::string_view name)
     return ShmRegion(ptr, size, n, false);
 }
 
-ShmRegion::ShmRegion(ShmRegion&& other) noexcept
+ShmRegion::ShmRegion(ShmRegion &&other) noexcept
 {
     // Valid but unspecified state
 
@@ -119,16 +126,17 @@ ShmRegion::ShmRegion(ShmRegion&& other) noexcept
     other.m_owner = false;
 }
 
-ShmRegion& ShmRegion::operator=(ShmRegion&& other) noexcept
+ShmRegion &ShmRegion::operator=(ShmRegion &&other) noexcept
 {
-    if (this == &other) return *this;
+    if (this == &other)
+        return *this;
 
     // We might own something so umap, and if we are the owner shm_unlink
-    if(m_addr != nullptr)
+    if (m_addr != nullptr)
     {
         munmap(m_addr, m_size);
 
-        if(m_owner)
+        if (m_owner)
         {
             shm_unlink(m_name.c_str());
         }
@@ -149,19 +157,19 @@ ShmRegion& ShmRegion::operator=(ShmRegion&& other) noexcept
 
 ShmRegion::~ShmRegion()
 {
-    if(m_addr != nullptr)
+    if (m_addr != nullptr)
     {
         // Then we are clear to unmap
         munmap(m_addr, m_size);
     }
 
-    if(m_owner)
+    if (m_owner)
     {
         shm_unlink(m_name.c_str());
     }
-} 
+}
 
-void* ShmRegion::data() noexcept
+void *ShmRegion::data() noexcept
 {
     return m_addr;
 }
@@ -171,7 +179,4 @@ std::size_t ShmRegion::size() const noexcept
     return m_size;
 }
 
-
-
-} // namespace
-
+} // namespace Moocow
