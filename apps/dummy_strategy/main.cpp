@@ -33,20 +33,25 @@ int main()
         envelope.seq = s;
         envelope.type = MsgType::NewOrder;
         envelope.body.new_order.identity = id;
+        envelope.ts_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                             std::chrono::steady_clock::now().time_since_epoch())
+                             .count();
 
         if (producer.try_push(envelope))
         {
+            Envelope env;
+            while (!consumer.try_pop(env))
+            {
+            }
+            auto delta = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                             std::chrono::steady_clock::now().time_since_epoch())
+                             .count() -
+                         env.ts_ns;
+            if (env.type == MsgType::OrderAccepted)
+                std::cout << "Received Ack for: " << env.body.accepted.identity << " in " << delta
+                          << "ns\n";
             s++;
             id++;
-        }
-
-        Envelope env;
-        if (consumer.try_pop(env))
-        {
-            if (env.type == MsgType::OrderAccepted)
-            {
-                std::cout << "Recieved Ack for: " << env.body.accepted.identity << '\n';
-            }
         }
 
         std::this_thread::sleep_for(std::chrono::seconds(4));
