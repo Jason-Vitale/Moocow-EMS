@@ -13,7 +13,7 @@
 
 using namespace Moocow;
 using Q = SPSCQueue<Envelope, 4096>;
-
+constexpr size_t N = 10'000'000;
 static std::atomic<bool> running{true};
 static void on_signal(int)
 {
@@ -40,12 +40,13 @@ int main()
     ShmRegion fromOm = ShmRegion::attach("moocow_om_to_strat1");
     Q &consumer = attach_to<Q>(fromOm);
 
-    std::vector<int64_t> samples;
-    samples.reserve(1'000'000);
+    std::vector<int64_t> samples(N);
+
+    size_t n = 0;
 
     uint64_t s = 1, id = 2;
 
-    while (running.load(std::memory_order_relaxed) && samples.size() < samples.capacity())
+    while (running.load(std::memory_order_relaxed) && n < N)
     {
         Envelope envelope{};
         envelope.seq = s;
@@ -64,7 +65,7 @@ int main()
             break;
 
         if (env.type == MsgType::OrderAccepted)
-            samples.push_back(int64_t(now_ns() - env.ts_ns));
+            samples[n++] = (int64_t(now_ns() - env.ts_ns));
         s++;
         id++;
     }

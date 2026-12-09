@@ -17,10 +17,10 @@ inline void pinThreadToCore(int coreId)
     CPU_SET(coreId, &set);
 
     // Apply it, make sure it is successful, returns 0 on success
-    if(pthread_setaffinity_np(pthread_self(), sizeof(set), &set))
+    if (pthread_setaffinity_np(pthread_self(), sizeof(set), &set))
     {
         std::cerr << "ERROR: Failed to pin thread to core: " << coreId << '\n';
     }
 }
 
-} // namespace
+} // namespace Moocow
