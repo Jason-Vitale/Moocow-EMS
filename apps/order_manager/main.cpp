@@ -1,4 +1,5 @@
 #include <iostream>
+#include <moocow/affinity.hpp>
 #include <moocow/messages.hpp>
 #include <moocow/shm_manager.hpp>
 #include <moocow/spsc_queue.hpp>
@@ -9,7 +10,8 @@ using Q = SPSCQueue<Envelope, 4096>;
 
 int main()
 {
-    std::cout << "Order Manager" << std::endl;
+    std::cout << "====Order Manager Active====" << std::endl;
+    pinThreadToCore(1);
 
     // Create a shared memory region from strat to OM
     ShmRegion stratToOrderManagerSharedMemoryRegion =
