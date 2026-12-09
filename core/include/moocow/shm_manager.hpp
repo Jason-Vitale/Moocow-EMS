@@ -132,7 +132,7 @@ T &attach_to(ShmRegion &r, std::chrono::milliseconds timeout = std::chrono::seco
         std::this_thread::yield();
     }
 
-    // Eventually that region is ready, check we connected to the write magic
+    // Eventually that region is ready, check we connected to the right magic
     if (std::memcmp(hdr->magic, kShmMagic, sizeof(kShmMagic)) != 0)
         throw std::runtime_error("attach_to bad magic (wrong segment)");
 

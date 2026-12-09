@@ -1,2 +1,3 @@
 add_subdirectory(order_entry)
 add_subdirectory(dummy_strategy)
+add_subdirectory(order_manager)

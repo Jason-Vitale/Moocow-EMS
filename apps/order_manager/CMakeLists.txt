@@ -1,0 +1,2 @@
+add_executable(order_manager main.cpp)
+target_link_libraries(order_manager PRIVATE moocow_core)
