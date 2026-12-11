@@ -51,15 +51,42 @@ class OrderManager
 
         void onNewOrder(const Envelope& envelopeIn)
         {
+            const NewOrderMsg& msg = envelopeIn.body.new_order;
             Envelope envelopeOut{};
+            envelopeOut.seq   = ++m_outSeq;
+            envelopeOut.ts_ns = envelopeIn.ts_ns;
 
             Order* o = m_allocator->allocate();
+            if (!o) [[unlikely]]
+            {
+                envelopeOut.type = MsgType::OrderRejected;
+                envelopeOut.body.rejected.identity = msg.identity;
+                envelopeOut.body.rejected.reason   = RejectReason::RiskLimit;
+                m_producer.try_push(envelopeOut);
+                return;
+            }
+
+            o->identity   = msg.identity;
+            o->instrument = msg.instrument;
+            o->quantity   = msg.quantity;
+            o->filled_qty = 0;
+            o->price      = msg.price;
+            o->account    = msg.account;
+            o->venue      = msg.venue;
+            o->side       = msg.side;
+            o->outcome    = msg.outcome;
+            o->ord_type   = msg.ord_type;
+            o->tif        = msg.tif;
+            o->status     = OrderStatus::New;
+            o->ts_ns_time_created = o->ts_ns_last_updated = envelopeIn.ts_ns;
+
             envelopeOut.type = MsgType::OrderAccepted;
-            envelopeOut.body.accepted.identity = envelopeIn.body.new_order.identity;
-            envelopeOut.ts_ns = envelopeIn.ts_ns;
-            
+            envelopeOut.body.accepted.identity = msg.identity;
             m_producer.try_push(envelopeOut);
+
+            m_allocator->deallocate(o);
         }
+
         // Other private on_action functions
         std::unique_ptr<PoolAllocator<Order, SUPPORTED_ORDERS>> m_allocator;
 
@@ -68,6 +95,8 @@ class OrderManager
 
         ShmRegion m_orderManagerToStratSharedMemoryRegion;
         Q& m_producer;
+
+        uint64_t m_outSeq = 0;
 };
 
 } // namespace
