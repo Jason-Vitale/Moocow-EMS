@@ -1,0 +1,7 @@
+isolcpus=1,2,9,10: scheduler keeps other processes off these CPUs
+nohz_full=1,2,9,10: timer tick reduced to about once a second
+rcu_nocbs=1,2,9,10: kernel cleanup work moved elsewhere
+irqaffinity=0,3-8,11-15: hardware interrupts kept off isolated CPUs
+cpufreq.default_governor=performance: CPUs held at maximum clock speed
+nic-irq-pin.service: NIC interrupt pinned to CPU 4 at boot
+D.O.C.P. in the BIOS: RAM running at 3600 MT/s
