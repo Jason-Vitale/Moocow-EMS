@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cstdint>
+
 #include <moocow/affinity.hpp>
 #include <moocow/messages.hpp>
 #include <moocow/order.hpp>
@@ -84,11 +85,20 @@ class OrderManager
             envelopeOut.body.accepted.identity = msg.identity;
             m_producer.try_push(envelopeOut);
 
-            m_allocator->deallocate(o);
+            // Store this order using simple bitwise &
+            m_liveOrders[counter_of(o->identity) & m_kLiveMask] = o;
+
+            // Send this new order to the outbound gateway
         }
 
         // Other private on_action functions
         std::unique_ptr<PoolAllocator<Order, SUPPORTED_ORDERS>> m_allocator;
+
+        static_assert((SUPPORTED_ORDERS & (SUPPORTED_ORDERS - 1)) == 0, "power of 2 for mask indexing");
+
+        static constexpr std::size_t m_kLiveMask = SUPPORTED_ORDERS - 1;
+
+        Order* m_liveOrders[SUPPORTED_ORDERS]{};
 
         ShmRegion m_stratToOrderManagerSharedMemoryRegion;
         Q& m_consumer;
