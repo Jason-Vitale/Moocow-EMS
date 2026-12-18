@@ -15,5 +15,13 @@ add_executable(core_tests
 )
 target_link_libraries(core_tests PRIVATE moocow_core GTest::gtest_main)
 
+add_executable(kalshi_tests
+    kalshi/kalshi_codec_test.cpp
+    kalshi/kalshi_signer_test.cpp
+    kalshi/order_handler_test.cpp
+)
+target_link_libraries(kalshi_tests PRIVATE kalshi_gateway_lib GTest::gtest_main)
+
 include(GoogleTest)
 gtest_discover_tests(core_tests)
+gtest_discover_tests(kalshi_tests)

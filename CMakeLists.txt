@@ -9,6 +9,5 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(CTest)
 
 add_subdirectory(core)
-add_subdirectory(tests)
-
 add_subdirectory(apps)
+add_subdirectory(tests)
