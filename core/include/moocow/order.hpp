@@ -1,7 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
-#include <moocow/messages.hpp>  
+#include <moocow/messages.hpp>
 
 namespace Moocow
 {
@@ -65,4 +65,4 @@ struct Order
 static_assert(sizeof(Moocow::Order) == 64);
 static_assert(Moocow::is_wire_v<Moocow::Order>);
 
-} // namespace
+} // namespace Moocow

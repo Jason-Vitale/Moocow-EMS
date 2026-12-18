@@ -3,3 +3,5 @@ build-tsan/
 diff.txt
 *.pem
 .kalshi/
+.env
+kalshi.sh

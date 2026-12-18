@@ -1,0 +1,2 @@
+add_executable(kalshi_gateway main.cpp)
+target_link_libraries(kalshi_gateway PRIVATE moocow_core)
