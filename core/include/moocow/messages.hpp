@@ -11,7 +11,10 @@ inline constexpr uint16_t kSchemaVersion = 1;
 using OrderId = uint64_t;
 using InstrumentId = uint64_t;
 using Qty = uint32_t;
+// Price is in ticks of $0.0001, so 10000 == $1.00 and 5600 == $0.56.
+// Kalshi quotes some markets below one cent, so whole cents are not enough.
 using Price = uint16_t;
+inline constexpr Price kPriceTicksPerDollar = 10000;
 using AccountId = uint16_t;
 using VenueId = uint16_t;
 
