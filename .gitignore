@@ -5,3 +5,9 @@ diff.txt
 .kalshi/
 .env
 kalshi.sh
+data/
+market_stream
+.env.prod
+market_stream.cpp
+markets.txt
+md*
